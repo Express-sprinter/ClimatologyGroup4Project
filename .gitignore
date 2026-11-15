@@ -1,0 +1,7 @@
+# folders
+data/
+output/
+
+# files
+*.so
+*.DS_Store
