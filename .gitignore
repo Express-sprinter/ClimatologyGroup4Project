@@ -4,4 +4,9 @@ output/
 
 # files
 *.so
-*.DS_Store
+*.DS_Store# files
+*.ipynb
+
+# folders
+data/
+output/
