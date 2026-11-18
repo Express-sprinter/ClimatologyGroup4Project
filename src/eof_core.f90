@@ -1,4 +1,4 @@
-! eof_core.f90 — heavy computation for EOF (called from Python via f2py)
+! eof_core.f90 - heavy computation for EOF (called from Python via f2py)
 ! X = anomaly matrix (nt times x ns spatial points), already clean and standardized.
 
 ! Temporal covariance matrix C = X X^T / (nt-1), size nt x nt.
