@@ -1,39 +1,44 @@
 """
-Python = data receiver + Fortran caller. All heavy computation lives in src/eof_core.f90.
-Input : numeric CSV, rows = time, columns = spatial points (already clean, no NaN).
-Usage : python main.py data.csv
+MEI pipeline runner: Python = data in / results out, Fortran = computation.
+
+  CSV (data + coords) -> input checks -> build Fortran (fpm) -> run -> read
+  output CSVs -> summary + plot
+
+Usage:
+  python main.py                          # uses (and creates if missing) mock CSVs
+  python main.py --mock                   # regenerate the mock CSVs first
+  python main.py --data D.csv --coords C.csv
+
+CSV formats (see app/main_csv.f90):
+  data.csv   : year,season,c1..cNV   (season 1..12, columns [SST|MSL|U10|V10], no NaN)
+  coords.csv : col,variable,lon,lat  (one row per data column, SST rows first)
 """
-import subprocess
-import sys
+import argparse
 from pathlib import Path
 
-import numpy as np
+# import local func
+from src.check import check_inputs
+from src.compiler import run_fortran, report
+from src.make_mock import make_mock
 
 ROOT = Path(__file__).parent
+DATA, OUT = ROOT / "data", ROOT / "output"
 
-# 1. Compile Fortran into a Python module (once; cached as a .so file)
-sys.path.insert(0, str(ROOT))
-try:
-    import eof_core
-except ImportError:
-    subprocess.run([sys.executable, "-m", "numpy.f2py", "-c", "src/eof_core.f90",
-                    "-m", "eof_core"], cwd=ROOT, check=True)
-    import eof_core
+# scratch fpm project (only needs the CSV path, no NetCDF)
+STAGE = OUT / "_fpm" 
 
-# 2. Receive data from CSV -> float64 array in Fortran (column-major) order
-X = np.asfortranarray(np.loadtxt(sys.argv[1], delimiter=",", dtype=np.float64))
-assert np.isfinite(X).all(), "CSV still contains NaN/inf, clean it first"
-nt = X.shape[0]
+# if __name__ == "__main__": 
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--data", type=Path, default=DATA / "mock_data.csv")
+ap.add_argument("--coords", type=Path, default=DATA / "mock_coords.csv")
+ap.add_argument("--mock", action="store_true", help="(re)generate the mock CSVs")
+a = ap.parse_args()
 
-# 3. Send to Fortran: covariance matrix (nt x nt)
-C = eof_core.covariance(X)
+DATA.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
 
-# 4. Eigendecomposition of the small matrix (numpy), take mode 1 (largest)
-lam, vec = np.linalg.eigh(C)
-pc1 = vec[:, -1] / vec[:, -1].std()               # standardized PC1
+if a.mock or not (a.data.exists() and a.coords.exists()):
+    make_mock(DATA / "mock_data.csv", DATA / "mock_coords.csv")
 
-# 5. Send to Fortran again: loading pattern
-L = eof_core.loadings(X, np.asfortranarray(pc1[:, None]))
-
-print(f"EOF1 variance: {lam[-1] / lam.sum() * 100:.1f}%")
-print(f"PC1 : {pc1.shape}, loading: {L.shape}")
+check_inputs(a.data, a.coords)
+run_fortran(a.data.resolve(), a.coords.resolve(), STAGE)
+report()
