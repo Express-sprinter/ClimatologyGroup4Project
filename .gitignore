@@ -1,12 +1,12 @@
 # folders
 data/
 output/
+.vscode/
 
 # files
 *.so
-*.DS_Store# files
+*.DS_Store
 *.ipynb
 
-# folders
-data/
-output/
+# caches
+__pycache__/
