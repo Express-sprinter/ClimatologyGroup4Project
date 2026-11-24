@@ -1,0 +1,7 @@
+meson==1.12.1
+ninja==1.13.2
+numpy==2.5.4
+packaging==26.3
+scipy==1.18.1
+setuptools==84.2.1
+wheel==0.48.0
