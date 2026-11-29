@@ -75,7 +75,7 @@ class FortranMEI:
     """Builds the group's Fortran module once and runs it on one season at a time."""
 
     N_MODES = 3                                        # EOF modes kept: MEI (EOF1) plus EOF2 and EOF3
-    STACK_BYTES = 512 * 1024 * 1024                    # 512 MB: the fsml eigen-solver needs a big stack
+    STACK_BYTES = 255 * 1024 * 1024                    # 255 MB: the fsml eigen-solver needs a big stack (Windows allows < 256 MB)
 
     def __init__(self, root, build_dir):
         """`root` = project folder, `build_dir` = where compiled files go."""
