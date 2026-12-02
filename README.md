@@ -28,30 +28,35 @@ r²_k = λ_k / Σ λ_i            (fraction of variance explained by mode k)
 ## Usage
  
 ```bash
-# 1. Pre-process ERA-Interim: bimonthly seasons, anomalies, 6° blocks
-python preprocess.py --input data/era_interim_monthly.nc --out data/anomalies_6deg.nc
- 
-# 2. Run the EOF in Fortran (built with fpm, depends on FSML)
-fpm run mei_eof -- data/anomalies_6deg.nc results/
- 
-# 3. Build the MEI, draw the maps and compare with NOAA MEI.v2
-python analyse.py --eof results/ --noaa data/meiv2.data --figures figures/
+# main program, run the whole fortran module and return the result in csv and png
+python main.py path/dir/
 ```
  
 Example output:
  
 ```text
-Season  EOF1    EOF2    EOF3
-DJ      31.4%   11.3%   8.2%
-MJ      18.7%   12.4%   7.9%
-SO      31.0%   10.8%   7.2%
- 
-MEI vs Nino 3.4:            r =  0.90
-PC2 vs Nino 3.4:            r = -0.07
-PC3 vs Nino 3.4:            r = -0.15
-MEI vs NOAA MEI.v2:         r =  0.8644   (p < 0.001)
-Mean difference (ours-NOAA): -0.0195
-Deepest La Nina in MEI:     2010-11 (-2.47)
+Prepared 12 seasons x 37 years x 1192 columns (6 deg blocks, 1980-2016)
+  DJ: EOF1 explains 31.4% of the variance
+  JF: EOF1 explains 30.7% of the variance
+  FM: EOF1 explains 28.1% of the variance
+  MA: EOF1 explains 25.0% of the variance
+  AM: EOF1 explains 21.8% of the variance
+  MJ: EOF1 explains 18.7% of the variance
+  JJ: EOF1 explains 21.3% of the variance
+  JA: EOF1 explains 26.3% of the variance
+  AS: EOF1 explains 29.4% of the variance
+  SO: EOF1 explains 31.0% of the variance
+  ON: EOF1 explains 29.9% of the variance
+  ND: EOF1 explains 29.6% of the variance
+
+Variance explained (%) by EOF 1-3, per season:
+label      DJ    JF    FM    MA    AM    MJ    JJ    JA    AS    SO    ON    ND
+r2_eof1  31.4  30.7  28.1  25.0  21.8  18.7  21.3  26.3  29.4  31.0  29.9  29.6
+r2_eof2  11.3  13.6  14.9  15.0  14.1  12.4  11.4  12.2  11.8  10.8  11.4  10.9
+r2_eof3   8.2   7.1   7.5   7.6   7.5   7.9   8.2   7.7   7.5   7.2   7.1   8.2
+
+Correlation MEI vs Nino-3.4: 0.90 (all seasons pooled), 0.90 to 0.96 per season
+Results saved in /Users/akmal/Library/CloudStorage/OneDrive-UniversityofGlasgow/4_gla/EARTH5019-Theoretical and Applied Climatology/ClimatologyGroup4Project/output
 ```
  
 ## Results
